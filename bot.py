@@ -81,10 +81,15 @@ def db():
 def api(method, payload=None, timeout=60):
     url = f"{API}/{method}"
     r = session.post(url, json=payload or {}, timeout=timeout)
-    r.raise_for_status()
-    data = r.json()
-    if not data.get("ok"):
-        raise RuntimeError(data.get("description", "Telegram API error"))
+    try:
+        data = r.json()
+    except ValueError:
+        r.raise_for_status()
+        raise RuntimeError(f"Telegram API returned non-JSON response (HTTP {r.status_code}): {r.text[:500]}")
+    if not r.ok or not data.get("ok"):
+        description = data.get("description", f"Telegram API HTTP {r.status_code}")
+        error_code = data.get("error_code", r.status_code)
+        raise RuntimeError(f"Telegram API error {error_code}: {description}")
     return data.get("result")
 
 def get_updates(offset=None):
@@ -220,7 +225,7 @@ def process_url(message, chat_id, user_id, url):
             try:
                 sent = api("sendVideo", {
                     "chat_id": chat_id,
-                    "video": str(local_path.resolve()),
+                    "video": local_path.resolve().as_uri(),
                     "caption": f"🎬 {filename}\\n{human_size(size)}\\n⏳ ৩০ মিনিট পর মুছে যাবে।",
                     "supports_streaming": True
                 }, timeout=900)
@@ -318,7 +323,7 @@ def process_admin_upload(message, chat_id, user_id):
             try:
                 sent = api("sendVideo", {
                     "chat_id": chat_id,
-                    "video": str(local_path.resolve()),
+                    "video": local_path.resolve().as_uri(),
                     "caption": f"📹 {filename}\n{human_size(size)}",
                     "supports_streaming": True
                 }, timeout=900)
