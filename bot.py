@@ -161,6 +161,7 @@ def download_video_url(url, user_id):
         "yt-dlp",
         "--no-playlist",
         "--no-warnings",
+        "--js-runtimes", "deno",
         "--restrict-filenames",
         "--max-filesize", f"{MAX_VIDEO_GB}G",
         "--merge-output-format", "mp4",
