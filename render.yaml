@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: telegram-r2-video-bot
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    disk:
+      name: telegram-r2-data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        value: "0"
+      - key: TELEGRAM_API_ID
+        sync: false
+      - key: TELEGRAM_API_HASH
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET_NAME
+        value: videodownloader
+      - key: R2_ENDPOINT
+        sync: false
+      - key: R2_PUBLIC_BASE_URL
+        value: ""
+      - key: MAX_VIDEO_GB
+        value: "4"
+      - key: DB_PATH
+        value: /data/bot.sqlite3
+      - key: TMP_DIR
+        value: /data/uploads
